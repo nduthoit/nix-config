@@ -76,8 +76,11 @@
   # Stop `parallel` from displaying citation warning
   home.file.".parallel/will-cite".text = "";
 
-  # Create ~/Code/ directory
+  # Create ~/Code/ and its two managed trees.
+  #   repositories/ holds canonical clones, one per remote, managed by mani.
+  #   worktrees/    mirrors that structure, one directory per branch.
+  # ~/Code/workdir/ is scratch space and is not managed here.
   home.activation.createCodeDirectory = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    $DRY_RUN_CMD mkdir -p "$HOME/Code"
+    $DRY_RUN_CMD mkdir -p "$HOME/Code/repositories" "$HOME/Code/worktrees"
   '';
 }

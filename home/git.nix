@@ -18,6 +18,11 @@
     };
     commit.gpgsign = true;
     advice.defaultBranchName = false;
+
+    # Store the link between a worktree and its clone as a relative path, so
+    # that a whole tree of worktrees survives a move of its parent directory.
+    # Needs git 2.48 or later.
+    worktree.useRelativePaths = true;
   };
 
   programs.git.signing = {
