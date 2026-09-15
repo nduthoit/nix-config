@@ -17,7 +17,7 @@
       "WebFetch(domain:pypi.org)"
     ]
   },
-  "model": "opus[1m]",
+  "model": "fable",
   "enabledPlugins": {
     "aws-serverless@agent-plugins-for-aws": true
   },
@@ -29,6 +29,7 @@
       }
     }
   },
-  "theme": "dark-daltonized",
-  "outputStyle": "simple-english"
+  "outputStyle": "simple-english",
+  "effortLevel": "medium",
+  "theme": "dark-daltonized"
 }
