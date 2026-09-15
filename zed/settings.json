@@ -1,3 +1,35 @@
 {
-  "vim_mode": false
+  "icon_theme": {
+    "mode": "dark",
+    "light": "Catppuccin Frappé",
+    "dark": "Catppuccin Mocha"
+  },
+  "buffer_line_height": "comfortable",
+  "buffer_font_weight": 100.0,
+  "buffer_font_size": 13.0,
+  "buffer_font_family": "JetBrainsMono Nerd Font",
+  "theme": {
+    "mode": "dark",
+    "light": "Ayu Light",
+    "dark": "Catppuccin Mocha"
+  },
+  "cli_default_open_behavior": "existing_window",
+  "agent_servers": {
+    "claude-acp": {
+      "default_config_options": {
+        "mode": "acceptEdits",
+        "effort": "medium",
+        "model": "claude-fable-5[1m]"
+      },
+      "type": "registry"
+    }
+  },
+  "vim_mode": true,
+  "context_servers": {
+    "git": {
+      "args": [],
+      "command": "/etc/profiles/per-user/nduthoit/bin/mcp-server-git",
+      "enabled": true
+    }
+  }
 }
