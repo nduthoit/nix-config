@@ -10,19 +10,24 @@ let
 in
 
 {
-  # Shared MCP server set. Home Manager writes it to `~/.config/mcp/mcp.json`, and
-  # `programs.zed-editor.enableMcpIntegration` (see ./zed.nix) folds it into Zed's
-  # `context_servers`.
+  # Shared MCP server set. Home Manager writes it to `~/.config/mcp/mcp.json`.
+  # Zed's `context_servers` block is authored in `../zed/settings.json` with the
+  # same profile-path commands; see ./zed.nix for why it is not generated.
   # https://nix-community.github.io/home-manager/options.xhtml#opt-programs.mcp.enable
   programs.mcp.enable = true;
 
+  # Installed into the per-user profile so the servers have a stable absolute
+  # path that does not change across rebuilds, which hand-authored configs like
+  # Zed's settings.json can reference without going stale on every nixpkgs bump.
+  home.packages = [ pkgs.mcp-server-git ];
+
   programs.mcp.servers = {
     # Official git MCP server from modelcontextprotocol/servers.
-    # Referenced by absolute store path so GUI-launched clients work without the
-    # nix profile on their PATH. No `--repository` flag: every tool takes a
+    # Referenced by absolute profile path so GUI-launched clients work without
+    # the nix profile on their PATH. No `--repository` flag: every tool takes a
     # `repo_path` argument, so one instance serves all repos.
     git = {
-      command = lib.getExe pkgs.mcp-server-git;
+      command = "${config.home.profileDirectory}/bin/mcp-server-git";
       args = [ ];
     };
   };
