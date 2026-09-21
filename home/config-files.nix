@@ -76,6 +76,13 @@
   # Stop `parallel` from displaying citation warning
   home.file.".parallel/will-cite".text = "";
 
+  # Opt out of the AWS CDK CLI's anonymous usage telemetry.
+  home.file.".cdk.json".text = builtins.toJSON {
+    context = {
+      "cli-telemetry" = false;
+    };
+  };
+
   # Create ~/Code/ and its two managed trees.
   #   repositories/ holds canonical clones, one per remote, managed by mani.
   #   worktrees/    mirrors that structure, one directory per branch.
