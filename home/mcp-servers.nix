@@ -70,6 +70,15 @@ in
       ];
       env.THINGS_MCP_SCOPED_HELPER_APP = "${config.home.homeDirectory}/Applications/ThingsReadHelper.app";
     };
+
+    # Context7's hosted remote server (docs/library lookup). The API key header
+    # is deliberately left out here: it comes from 1Password at activation time,
+    # in registerClaudeMCPServers below, so the key is never written into the
+    # nix store or this repo.
+    context7 = {
+      type = "http";
+      url = "https://mcp.context7.com/mcp";
+    };
   };
 
   # Home Manager's `programs.claude-code` module can't be used here: it wires MCP by
@@ -98,6 +107,28 @@ in
       else
         rm -f "$_tmp"
         echo "mcp: could not update $_config -- is it valid JSON?" >&2
+      fi
+
+      # Context7's API key lives in 1Password, never in the nix store or this
+      # repo. Fetched here and merged in as a second pass, after the server
+      # definition above already exists in $_config.
+      #
+      # `op` comes from the 1password-cli Homebrew cask, not nix, so it is not
+      # on the minimal PATH that home-manager activation scripts run with.
+      # Look in the standard Homebrew prefixes ourselves.
+      _op=$(command -v /opt/homebrew/bin/op /usr/local/bin/op 2>/dev/null | head -1)
+
+      if [ -n "$_op" ] \
+         && _context7_key=$("$_op" read --account my.1password.com 'op://Private/Context7 API Key/password' 2>/dev/null) \
+         && ${lib.getExe pkgs.jq} --arg key "$_context7_key" \
+              '.mcpServers.context7.headers = {"CONTEXT7_API_KEY": $key}' \
+              "$_config" > "$_tmp"; then
+        mv "$_tmp" "$_config"
+        chmod 600 "$_config"
+        echo "mcp: added the Context7 API key to $_config"
+      else
+        rm -f "$_tmp"
+        echo "mcp: could not set the Context7 API key, skipping" >&2
       fi
     fi
   '';
