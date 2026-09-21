@@ -19,7 +19,8 @@
   },
   "model": "fable",
   "enabledPlugins": {
-    "aws-serverless@agent-plugins-for-aws": true
+    "aws-serverless@agent-plugins-for-aws": true,
+    "mattpocock-skills@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "agent-plugins-for-aws": {
