@@ -15,6 +15,10 @@
     # Flake utilities
     flake-compat = { url = "github:edolstra/flake-compat"; flake = false; };
     flake-utils.url = "github:numtide/flake-utils";
+
+    # Browser-based inline review of agent plans and diffs. Pinned to a release tag.
+    crit.url = "github:tomasz-tomczyk/crit/v0.22.0";
+    crit.inputs.nixpkgs.follows = "nixpkgs-unstable";
   };
 
   outputs = { self, darwin, home-manager, flake-utils, ... }@inputs:
@@ -87,6 +91,11 @@
             localSystem = "x86_64-darwin";
             inherit (nixpkgsDefaults) config;
           };
+        };
+
+        # Not in nixpkgs, so take the package from the upstream flake.
+        crit = _: prev: {
+          crit = inputs.crit.packages.${prev.stdenv.hostPlatform.system}.default;
         };
       };
       # }}}

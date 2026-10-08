@@ -15,6 +15,25 @@
       "WebFetch(domain:docs.anthropic.com)",
       "WebFetch(domain:npmjs.com)",
       "WebFetch(domain:pypi.org)"
+    ],
+    "ask": [
+      "Bash(crit push)",
+      "Bash(crit push *)"
+    ],
+    "deny": [
+      "Bash(crit share)",
+      "Bash(crit share *)",
+      "Bash(crit unpublish)",
+      "Bash(crit unpublish *)",
+      "Bash(crit auth)",
+      "Bash(crit auth *)",
+      "Bash(*--share-url*)",
+      "Bash(*CRIT_SHARE_URL*)",
+      "Bash(*CRIT_AUTH_TOKEN*)",
+      "Bash(*--public-url*)",
+      "Bash(*CRIT_PUBLIC_URL*)",
+      "Bash(*--allow-unauthenticated-network*)",
+      "Bash(*CRIT_ALLOW_UNAUTHENTICATED_NETWORK*)"
     ]
   },
   "model": "fable",

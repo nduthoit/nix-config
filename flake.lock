@@ -1,5 +1,26 @@
 {
   "nodes": {
+    "crit": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1791375995,
+        "narHash": "sha256-HGigdrTMa+Cs/4wcEJAUT/PRYXHT3LG1Ue1VomJaAX4=",
+        "owner": "tomasz-tomczyk",
+        "repo": "crit",
+        "rev": "9694e99b6291ee910a541ae3451c62bf622cbc5c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tomasz-tomczyk",
+        "ref": "v0.22.0",
+        "repo": "crit",
+        "type": "github"
+      }
+    },
     "darwin": {
       "inputs": {
         "nixpkgs": [
@@ -108,6 +129,7 @@
     },
     "root": {
       "inputs": {
+        "crit": "crit",
         "darwin": "darwin",
         "flake-compat": "flake-compat",
         "flake-utils": "flake-utils",
