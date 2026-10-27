@@ -51,5 +51,29 @@
   },
   "outputStyle": "simple-english",
   "effortLevel": "medium",
-  "theme": "dark-daltonized"
+  "theme": "dark-daltonized",
+  "hooks": {
+    "WorktreeCreate": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/worktree-create.sh\"",
+            "timeout": 600
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/block-git-worktree-add.sh\""
+          }
+        ]
+      }
+    ]
+  }
 }

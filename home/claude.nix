@@ -55,4 +55,11 @@ in
     source = ../claude/output-styles;
     recursive = true;
   };
+
+  # Hook scripts that `hooks` in claude/settings.json calls by absolute path.
+  # Their executable bit comes from git.
+  home.file.".claude/hooks" = {
+    source = ../claude/hooks;
+    recursive = true;
+  };
 }
