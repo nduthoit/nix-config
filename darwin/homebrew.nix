@@ -83,6 +83,7 @@ in
     "mullvad-vpn"
     "obs"
     "spotify"
+    "thunderbird@esr"
     "visual-studio-code"
     "vlc"
     "windows-app"
