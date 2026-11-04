@@ -10,6 +10,7 @@
       "Bash(head *)",
       "Bash(jq *)",
       "Bash(ls *)",
+      "Bash(duckdb *)",
       "WebFetch(domain:github.com)",
       "WebFetch(domain:raw.githubusercontent.com)",
       "WebFetch(domain:docs.anthropic.com)",

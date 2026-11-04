@@ -77,6 +77,7 @@
       ansible-lint
       awscli2
       cloc # source code line counter
+      duckdb # in-process SQL database, for ad-hoc analysis of exported data
       glab
       helix
       jq
