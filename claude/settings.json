@@ -11,15 +11,17 @@
       "Bash(jq *)",
       "Bash(ls *)",
       "Bash(duckdb *)",
+      "Bash(nix-instantiate --parse *)",
+      "Bash(wt ls *)",
+      "Bash(wt path *)",
+      "Bash(wt new *)",
+      "Edit(//tmp/**)",
       "WebFetch(domain:github.com)",
       "WebFetch(domain:raw.githubusercontent.com)",
       "WebFetch(domain:docs.anthropic.com)",
+      "WebFetch(domain:code.claude.com)",
       "WebFetch(domain:npmjs.com)",
       "WebFetch(domain:pypi.org)"
-    ],
-    "ask": [
-      "Bash(crit push)",
-      "Bash(crit push *)"
     ],
     "deny": [
       "Bash(crit share)",
@@ -35,6 +37,10 @@
       "Bash(*CRIT_PUBLIC_URL*)",
       "Bash(*--allow-unauthenticated-network*)",
       "Bash(*CRIT_ALLOW_UNAUTHENTICATED_NETWORK*)"
+    ],
+    "ask": [
+      "Bash(crit push)",
+      "Bash(crit push *)"
     ]
   },
   "model": "fable",
