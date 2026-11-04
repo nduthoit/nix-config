@@ -19,7 +19,7 @@
       "default_config_options": {
         "mode": "acceptEdits",
         "effort": "medium",
-        "model": "claude-fable-5[1m]"
+        "model": "sonnet"
       },
       "type": "registry"
     }

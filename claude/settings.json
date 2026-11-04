@@ -43,7 +43,7 @@
       "Bash(crit push *)"
     ]
   },
-  "model": "fable",
+  "model": "opus",
   "enabledPlugins": {
     "aws-serverless@agent-plugins-for-aws": true,
     "mattpocock-skills@claude-plugins-official": true
@@ -59,6 +59,7 @@
   "outputStyle": "simple-english",
   "effortLevel": "medium",
   "theme": "dark-daltonized",
+  "switchModelsOnFlag": false,
   "hooks": {
     "WorktreeCreate": [
       {
