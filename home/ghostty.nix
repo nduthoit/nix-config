@@ -22,7 +22,9 @@
 
       # Behavior
       copy-on-select = "clipboard";
-      scrollback-limit = 100000;
+      # Bytes, not lines, per surface. Allocated lazily, so a large value is cheap
+      # until used. Ghostty has no unlimited option yet.
+      scrollback-limit = 1000000000;
 
       # Shell
       shell-integration = "fish";
