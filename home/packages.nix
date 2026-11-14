@@ -29,6 +29,13 @@
     "*" = {
       ControlPath = "~/.ssh/%C"; # ensures the path is unique but also fixed length
     };
+    "exit-yyz" = {
+      HostName = "192.168.4.88";
+      User = "nduthoit";
+      IdentityFile = "~/.ssh/exit-nodes.pub";
+      IdentitiesOnly = true;
+      IdentityAgent = ''"~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"'';
+    };
     "1password-agent" = {
       header = ''Match host * exec "test -z $SSH_TTY"'';
       IdentityAgent = ''"~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"'';
