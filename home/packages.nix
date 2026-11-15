@@ -73,6 +73,8 @@
 
     # Dev stuff
     inherit (pkgs)
+      ansible
+      ansible-lint
       awscli2
       cloc # source code line counter
       glab
