@@ -94,8 +94,15 @@
         };
 
         # Not in nixpkgs, so take the package from the upstream flake.
+        #
+        # The patch stops Crit from doubling each blank line in a highlighted code fence.
+        # Pierre puts a "\n" in an empty line, and Crit joins the lines with another "\n".
+        # Remove the patch when the pinned release fixes `linesFromResult` in
+        # web/crit-code-highlight.js.
         crit = _: prev: {
-          crit = inputs.crit.packages.${prev.stdenv.hostPlatform.system}.default;
+          crit = inputs.crit.packages.${prev.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+            patches = (old.patches or [ ]) ++ [ ./patches/crit-fence-blank-lines.patch ];
+          });
         };
       };
       # }}}

@@ -1,0 +1,41 @@
+diff --git a/web/__tests__/crit-code-highlight.test.js b/web/__tests__/crit-code-highlight.test.js
+index 59f3819..cca5d98 100644
+--- a/web/__tests__/crit-code-highlight.test.js
++++ b/web/__tests__/crit-code-highlight.test.js
+@@ -94,6 +94,15 @@ test('linesFromResult drops the empty line after a trailing newline and escapes
+   assert.deepEqual(ch.linesFromResult({ code }, 'a & b'), ['a &amp; b', ''], 'no trailing newline: keep every line');
+ });
+ 
++test('linesFromResult renders Pierre empty-line placeholders as empty lines', () => {
++  const ch = load();
++  const line = value => ({ type: 'element', tagName: 'div', properties: {}, children: [{ type: 'text', value }] });
++  const code = [line('}'), line('\n'), line('if x {'), line('\n')];
++  const lines = ch.linesFromResult({ code }, '}\n\nif x {\n');
++  assert.deepEqual(lines, ['}', '', 'if x {']);
++  assert.equal(lines.join('\n'), '}\n\nif x {', 'one blank line stays one blank line');
++});
++
+ test('an old highlight cannot refill the cache after a theme or worker change', async () => {
+   const ch = load();
+   let finish;
+diff --git a/web/crit-code-highlight.js b/web/crit-code-highlight.js
+index 00b9bdb..ea3a22c 100644
+--- a/web/crit-code-highlight.js
++++ b/web/crit-code-highlight.js
+@@ -90,8 +90,15 @@
+     return style ? '<span style="' + escapeHtml(String(style)) + '">' + inner + '</span>' : inner;
+   }
+ 
++  function lineHtml(node) {
++    var html = nodeHtml(node);
++    // Pierre puts a "\n" text node in an empty line so its diff row keeps a
++    // height. Callers join lines with "\n", so that text would double it.
++    return html === '\n' ? '' : html;
++  }
++
+   function linesFromResult(result, code) {
+-    var out = (result.code || []).map(nodeHtml);
++    var out = (result.code || []).map(lineHtml);
+     // Pierre renders the empty line after a trailing newline; a fence's
+     // content always ends with one.
+     if (code.endsWith('\n') && out.length > 0) out.pop();
