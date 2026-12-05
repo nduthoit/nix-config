@@ -38,8 +38,8 @@ in
   homebrew.masApps = {
     Amphetamine = 937984704;
     DaisyDisk = 411643860;
-    # "iFinance 5" = 1500241909;
-    "Hidden Bar" = 1452453066;
+    "iFinance 5" = 1500241909;
+    # "Hidden Bar" = 1452453066;
     Keynote = 361285480;
     # Kindle = 302584613;
     MindNode = 1289197285;
@@ -48,8 +48,10 @@ in
     Slack = 803453959;
     "Speedtest by Ookla" = 1153157709;
     "Tailscale" = 1475387142;
+    TestFlight = 899247664;
     Toggl = 1291898086;
     "Things 3" = 904280696;
+    WhatsApp = 310633997;
     "WiFi Explorer" = 494803304;
   };
 
