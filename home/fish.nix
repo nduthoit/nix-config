@@ -17,40 +17,6 @@ in
   # Fish functions ----------------------------------------------------------------------------- {{{
 
   programs.fish.functions = {
-    code-export-extensions.body = ''
-      argparse p/profile= -- $argv
-      set output_file ${nixConfigDirectory}/vscode-extensions.txt
-      set code_args --list-extensions
-      if set -q _flag_profile
-        set output_file ${nixConfigDirectory}/vscode-extensions-$_flag_profile.txt
-        set code_args --profile $_flag_profile $code_args
-      end
-      "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" $code_args > $output_file
-      echo "Exported "(count (cat $output_file))" extensions to $output_file"
-    '';
-
-    code-import-extensions.body = ''
-      argparse p/profile= -- $argv
-      set input_file ${nixConfigDirectory}/vscode-extensions.txt
-      set profile_args
-      if set -q _flag_profile
-        set profile_args --profile $_flag_profile
-        set -l org_files ${nixConfigDirectory}/orgs/*/vscode-extensions-$_flag_profile.txt
-        if set -q org_files[1]
-          set input_file $org_files[1]
-        else
-          set input_file ${nixConfigDirectory}/vscode-extensions-$_flag_profile.txt
-        end
-      end
-      if not test -f $input_file
-        echo "No extensions file found at $input_file"
-        return 1
-      end
-      for ext in (cat $input_file)
-        "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" $profile_args --install-extension $ext
-      end
-    '';
-
     ndx.body = ''
       set PATH $(pwd)/node_modules/.bin $PATH
       set executable $argv[1]
