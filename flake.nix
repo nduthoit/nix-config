@@ -131,7 +131,7 @@
         # My Apple Silicon macOS laptop config
         nathan-mbp23 = makeOverridable self.lib.mkDarwinSystem (primaryUserDefaults // {
           modules = attrValues self.darwinModules
-            ++ self.lib.optionals (builtins.pathExists ./work/darwin/default.nix) [ ./work/darwin/default.nix ]
+            ++ self.lib.optionals (builtins.pathExists ./meps/darwin/default.nix) [ ./meps/darwin/default.nix ]
             ++ singleton {
             nixpkgs = nixpkgsDefaults;
             networking.computerName = "Nathan 23 💻";
@@ -144,16 +144,13 @@
           };
           inherit homeStateVersion;
           homeModules = attrValues self.homeManagerModules
-            ++ self.lib.optionals (builtins.pathExists ./work/home/work.nix) [ ./work/home/work.nix ]
-            ++ self.lib.optionals (builtins.pathExists ./work/home/fish.nix) [ ./work/home/fish.nix ]
-            ++ self.lib.optionals (builtins.pathExists ./work/home/vscode.nix) [ ./work/home/vscode.nix ]
-            ++ self.lib.optionals (builtins.pathExists ./work/home/agents.nix) [ ./work/home/agents.nix ];
+            ++ self.lib.optionals (builtins.pathExists ./meps/home/default.nix) [ ./meps/home ];
         });
 
         # My 2025 Apple Silicon macOS laptop config
         nathan-mbp25 = makeOverridable self.lib.mkDarwinSystem (primaryUserDefaults // {
           modules = attrValues self.darwinModules
-            ++ self.lib.optionals (builtins.pathExists ./work/darwin/default.nix) [ ./work/darwin/default.nix ]
+            ++ self.lib.optionals (builtins.pathExists ./meps/darwin/default.nix) [ ./meps/darwin/default.nix ]
             ++ singleton {
             nixpkgs = nixpkgsDefaults;
             networking.computerName = "Nathan 25 💻";
@@ -167,10 +164,7 @@
           };
           inherit homeStateVersion;
           homeModules = attrValues self.homeManagerModules
-            ++ self.lib.optionals (builtins.pathExists ./work/home/work.nix) [ ./work/home/work.nix ]
-            ++ self.lib.optionals (builtins.pathExists ./work/home/fish.nix) [ ./work/home/fish.nix ]
-            ++ self.lib.optionals (builtins.pathExists ./work/home/vscode.nix) [ ./work/home/vscode.nix ]
-            ++ self.lib.optionals (builtins.pathExists ./work/home/agents.nix) [ ./work/home/agents.nix ];
+            ++ self.lib.optionals (builtins.pathExists ./meps/home/default.nix) [ ./meps/home ];
         });
       };
 

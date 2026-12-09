@@ -35,8 +35,8 @@ in
       set profile_args
       if set -q _flag_profile
         set profile_args --profile $_flag_profile
-        if test -f ${nixConfigDirectory}/work/vscode-extensions-$_flag_profile.txt
-          set input_file ${nixConfigDirectory}/work/vscode-extensions-$_flag_profile.txt
+        if test -f ${nixConfigDirectory}/meps/vscode-extensions-$_flag_profile.txt
+          set input_file ${nixConfigDirectory}/meps/vscode-extensions-$_flag_profile.txt
         else
           set input_file ${nixConfigDirectory}/vscode-extensions-$_flag_profile.txt
         end
