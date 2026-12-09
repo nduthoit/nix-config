@@ -1,0 +1,65 @@
+---
+trigger: model_decision
+description: How ~/Code is laid out, and how to create a working copy for another branch
+---
+
+# Git Worktree Layout
+
+## Where code lives
+
+Two trees under `~/Code` mirror each other:
+
+   * `repositories/<host>/<namespace>/<repo>/` — the canonical clone, one per remote
+   * `worktrees/<host>/<namespace>/<repo>/<branch-slug>/` — one directory per branch
+   * `workdir/` — scratch space, not managed
+
+A worktree path is the repository path with `repositories` swapped for `worktrees`, plus a
+branch slug. The slug is the branch name with `/` replaced by `-`, so
+`alice/123-fix-links` becomes `alice-123-fix-links`.
+
+The full namespace is kept because repository names are not unique. One host can hold both
+`team-a/packer` and `team-b/infra/packer`.
+
+## One branch per working tree
+
+Git allows a branch to be checked out in one working tree only. Inside a worktree,
+`git checkout <other-branch>` fails when that branch is open somewhere else.
+
+Do not retry the checkout, and do not force it. Create a worktree for that branch instead.
+
+## Creating and removing worktrees
+
+Use the `wt` helper. It works from a canonical clone or from another worktree.
+
+```txt
+wt new <branch> [--from <base>] [--no-install]   create a worktree
+wt ls                                            list all worktrees
+wt rm <branch>                                   remove a worktree
+wt path <branch>                                 print a worktree path
+```
+
+`wt new` handles an existing local branch, a branch that exists only on `origin`, and a new
+branch cut from `origin/HEAD`. It also copies `.envrc` and runs `direnv allow`. For npm
+repositories (with a `package-lock.json`), it also seeds `node_modules`. It does not install
+dependencies for other package managers.
+
+## Do not reinstall dependencies without cause
+
+`wt new` copies `node_modules` with APFS clone copies. The blocks are shared with the
+source worktree, so the copy costs no disk space until a file changes.
+
+A full reinstall deletes the directory first, which unshares every block and spends the
+full size in real disk. That is 1.8 GB for a large repository.
+
+`wt new` already compares the lockfile against its source and reinstalls only when the two
+differ. Do not run `npm ci` to "make sure the dependencies are fresh".
+
+Note that `du` reports the full apparent size for a cloned directory. Only `df` shows what
+the disk actually holds.
+
+## Claude Code worktrees are separate
+
+Claude Code creates its own worktrees under `<repo>/.claude/worktrees/`. Those are
+tool-managed and short-lived.
+
+Do not remove them with `wt rm`, and do not start work in them by hand.
