@@ -102,7 +102,7 @@
       statix # lints and suggestions for the Nix programming language
     ;
 
-  } // lib.optionalAttrs pkgs.stdenv.isDarwin {
+  } // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
     nerd-fonts-symbols = pkgs.nerd-fonts.symbols-only;
 
     inherit (pkgs)
