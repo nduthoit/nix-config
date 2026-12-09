@@ -20,6 +20,7 @@ wt_help() {
    echo '   wt new <branch> [--from <base>] [--no-install]   create a worktree'
    echo '   wt ls                                            list all worktrees'
    echo '   wt rm <branch>                                   remove a worktree'
+   echo '   wt cd <branch>                                   change to a worktree'
    echo '   wt path <branch>                                 print a worktree path'
 }
 
@@ -62,17 +63,70 @@ wt_slug() {
    printf '%s\n' "${1//\//-}"
 }
 
+# The path a worktree for this branch takes in the current repository. The
+# directory does not have to exist. `wt new` and `wt rm` both need that, because
+# one creates the directory and the other must name it before it is gone.
+wt_path_for() {
+   local root rel
+   root=$(wt_repo_root) || return 1
+   rel=$(wt_rel "$root") || return 1
+
+   printf '%s\n' "$HOME/Code/worktrees/$rel/$(wt_slug "$1")"
+}
+
+# Every worktree whose directory name matches this slug, in any repository.
+#
+# A worktree holds a .git file, so the -f test keeps out directories that only
+# share the name.
+wt_find() {
+   local slug=$1 base="$HOME/Code/worktrees" d
+
+   if [ ! -d "$base" ]; then
+      return 0
+   fi
+
+   while IFS= read -r d; do
+      if [ -f "$d/.git" ]; then
+         printf '%s\n' "$d"
+      fi
+   done < <(find "$base" -maxdepth 8 -type d -name "$slug" 2>/dev/null | sort)
+}
+
+# The path of an existing worktree. The current repository is searched first. If
+# the branch has no worktree here, or you are not in a repository at all, every
+# repository is searched. Two repositories can hold the same branch name, so an
+# ambiguous name is an error rather than a guess.
 wt_path() {
    if [ -z "${1:-}" ]; then
       echo 'wt: usage: wt path <branch>' >&2
       return 1
    fi
 
-   local root rel
-   root=$(wt_repo_root) || return 1
-   rel=$(wt_rel "$root") || return 1
+   local dest slug matches
+   dest=$(wt_path_for "$1" 2>/dev/null) || dest=''
 
-   printf '%s\n' "$HOME/Code/worktrees/$rel/$(wt_slug "$1")"
+   if [ -n "$dest" ] && [ -d "$dest" ]; then
+      printf '%s\n' "$dest"
+      return 0
+   fi
+
+   slug=$(wt_slug "$1")
+   mapfile -t matches < <(wt_find "$slug")
+
+   case ${#matches[@]} in
+      0)
+         echo "wt: no worktree named '$slug'" >&2
+         return 1
+         ;;
+      1)
+         printf '%s\n' "${matches[0]}"
+         ;;
+      *)
+         echo "wt: '$slug' matches more than one worktree:" >&2
+         printf '   %s\n' "${matches[@]}" >&2
+         return 1
+         ;;
+   esac
 }
 
 # ---------------------------------------------------------------------------
@@ -309,9 +363,11 @@ wt_rm() {
       return 1
    fi
 
+   # wt_path_for, not wt_path: removal stays inside the current repository. A
+   # search that reaches another repository must never delete anything.
    local root dest
    root=$(wt_repo_root) || return 1
-   dest=$(wt_path "$1") || return 1
+   dest=$(wt_path_for "$1") || return 1
 
    if [ ! -d "$dest" ]; then
       echo "wt: $dest does not exist" >&2
@@ -350,6 +406,15 @@ main() {
          ;;
       path)
          wt_path "$@"
+         ;;
+      # A child process cannot change the directory of its parent, so `wt cd`
+      # is a shell function. Fish loads one at startup and it never reaches
+      # this script. Any other shell lands here.
+      cd)
+         echo 'wt: wt cd needs a shell function, and this shell has none.' >&2
+         # shellcheck disable=SC2016  # the command substitution is for the reader to run
+         echo 'wt: run this instead: cd "$(wt path <branch>)"' >&2
+         return 1
          ;;
       '' | -h | --help | help)
          wt_help

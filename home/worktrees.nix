@@ -26,6 +26,32 @@ in
     })
   ];
 
+  # `wt cd <branch>` changes the directory of the shell itself. A child
+  # process cannot do that, so this function handles `cd` and passes every
+  # other subcommand through to the script above.
+  programs.fish.functions.wt = {
+    description = "git worktree helper";
+    body = ''
+      if test (count $argv) -gt 0 -a "$argv[1]" = cd
+         if test (count $argv) -lt 2
+            echo 'wt: usage: wt cd <branch>' >&2
+            return 1
+         end
+
+         set -l dest (command wt path $argv[2..])
+
+         # wt path already explained the failure on stderr.
+         if test -z "$dest"
+            return 1
+         end
+
+         cd $dest
+      else
+         command wt $argv
+      end
+    '';
+  };
+
   # Symlink the worktree layout rule into each agent's rules/ directory. The link
   # points at the working copy, so an edit takes effect without a rebuild.
   home.activation.linkWorktreeRule = lib.hm.dag.entryAfter [ "writeBoundary" ]

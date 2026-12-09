@@ -35,6 +35,7 @@ Use the `wt` helper. It works from a canonical clone or from another worktree.
 wt new <branch> [--from <base>] [--no-install]   create a worktree
 wt ls                                            list all worktrees
 wt rm <branch>                                   remove a worktree
+wt cd <branch>                                   change to a worktree
 wt path <branch>                                 print a worktree path
 ```
 
@@ -42,6 +43,15 @@ wt path <branch>                                 print a worktree path
 branch cut from `origin/HEAD`. It also copies `.envrc` and runs `direnv allow`. For npm
 repositories (with a `package-lock.json`), it also seeds `node_modules`. It does not install
 dependencies for other package managers.
+
+`wt cd` is a fish function, because a child process cannot change the directory of the
+shell that called it. From any other shell, and from a non-interactive tool, use `cd "$(wt
+path <branch>)"` instead.
+
+`wt path` prints the path of a worktree that exists. It looks in the current repository
+first. If the branch has no worktree there, or you are not in a repository at all, it
+searches every repository. A name that matches two repositories is an error, and the
+command lists both paths. `wt rm` never searches outside the current repository.
 
 ## Do not reinstall dependencies without cause
 
