@@ -23,6 +23,18 @@
 
       homeStateVersion = "23.05";
 
+      # Org config lives in separate private repositories, cloned under `orgs/`
+      # (for example `orgs/meps/`) and ignored by git. Import
+      # `orgs/<org>/<layer>/default.nix` from each org that has one.
+      orgModules = layer:
+        let
+          orgsDir = ./orgs;
+          orgs = self.lib.optionals (builtins.pathExists orgsDir)
+            (builtins.attrNames (self.lib.filterAttrs (_: type: type == "directory") (builtins.readDir orgsDir)));
+          hasLayer = org: builtins.pathExists (orgsDir + "/${org}/${layer}/default.nix");
+        in
+        map (org: orgsDir + "/${org}/${layer}") (builtins.filter hasLayer orgs);
+
       nixpkgsDefaults = {
         config = {
           allowUnfree = true;
@@ -131,7 +143,7 @@
         # My Apple Silicon macOS laptop config
         nathan-mbp23 = makeOverridable self.lib.mkDarwinSystem (primaryUserDefaults // {
           modules = attrValues self.darwinModules
-            ++ self.lib.optionals (builtins.pathExists ./meps/darwin/default.nix) [ ./meps/darwin/default.nix ]
+            ++ orgModules "darwin"
             ++ singleton {
             nixpkgs = nixpkgsDefaults;
             networking.computerName = "Nathan 23 💻";
@@ -144,13 +156,13 @@
           };
           inherit homeStateVersion;
           homeModules = attrValues self.homeManagerModules
-            ++ self.lib.optionals (builtins.pathExists ./meps/home/default.nix) [ ./meps/home ];
+            ++ orgModules "home";
         });
 
         # My 2025 Apple Silicon macOS laptop config
         nathan-mbp25 = makeOverridable self.lib.mkDarwinSystem (primaryUserDefaults // {
           modules = attrValues self.darwinModules
-            ++ self.lib.optionals (builtins.pathExists ./meps/darwin/default.nix) [ ./meps/darwin/default.nix ]
+            ++ orgModules "darwin"
             ++ singleton {
             nixpkgs = nixpkgsDefaults;
             networking.computerName = "Nathan 25 💻";
@@ -164,7 +176,7 @@
           };
           inherit homeStateVersion;
           homeModules = attrValues self.homeManagerModules
-            ++ self.lib.optionals (builtins.pathExists ./meps/home/default.nix) [ ./meps/home ];
+            ++ orgModules "home";
         });
       };
 

@@ -5,3 +5,7 @@ pkgs/python-packages/requirements_frozen.txt
 private.nix
 
 result
+
+# Private org config repositories, cloned in place (see orgs/README.md)
+/orgs/*
+!/orgs/README.md
