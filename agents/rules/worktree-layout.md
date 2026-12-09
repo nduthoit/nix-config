@@ -34,7 +34,7 @@ Use the `wt` helper. It works from a canonical clone or from another worktree.
 ```txt
 wt new <branch> [--from <base>] [--no-install]   create a worktree
 wt ls                                            list all worktrees
-wt rm <branch>                                   remove a worktree
+wt rm <branch> [--force]                         remove a worktree
 wt cd <branch>                                   change to a worktree
 wt path <branch>                                 print a worktree path
 ```

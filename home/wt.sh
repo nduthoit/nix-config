@@ -19,7 +19,7 @@ wt_help() {
    echo 'Usage:'
    echo '   wt new <branch> [--from <base>] [--no-install]   create a worktree'
    echo '   wt ls                                            list all worktrees'
-   echo '   wt rm <branch>                                   remove a worktree'
+   echo '   wt rm <branch> [--force]                         remove a worktree'
    echo '   wt cd <branch>                                   change to a worktree'
    echo '   wt path <branch>                                 print a worktree path'
 }
@@ -362,8 +362,27 @@ wt_ls() {
 }
 
 wt_rm() {
-   if [ -z "${1:-}" ]; then
-      echo 'wt: usage: wt rm <branch>' >&2
+   local force=() branch=''
+
+   while [ $# -gt 0 ]; do
+      case "$1" in
+         -f | --force)
+            force=(--force)
+            shift
+            ;;
+         -*)
+            echo "wt: unknown option '$1'" >&2
+            return 1
+            ;;
+         *)
+            branch=$1
+            shift
+            ;;
+      esac
+   done
+
+   if [ -z "$branch" ]; then
+      echo 'wt: usage: wt rm <branch> [--force]' >&2
       return 1
    fi
 
@@ -371,16 +390,17 @@ wt_rm() {
    # search that reaches another repository must never delete anything.
    local root dest
    root=$(wt_repo_root) || return 1
-   dest=$(wt_path_for "$1") || return 1
+   dest=$(wt_path_for "$branch") || return 1
 
    if [ ! -d "$dest" ]; then
       echo "wt: $dest does not exist" >&2
       return 1
    fi
 
-   # No --force. git refuses when the worktree is dirty, which is what you want.
-   if ! git -C "$root" worktree remove "$dest"; then
-      echo 'wt: refused. Commit or stash your changes, or pass --force to git yourself.' >&2
+   # Without --force, git refuses when the worktree is dirty, which is what you
+   # want by default. --force discards those changes.
+   if ! git -C "$root" worktree remove "${force[@]}" "$dest"; then
+      echo 'wt: refused. Commit or stash your changes, or pass --force.' >&2
       return 1
    fi
 
