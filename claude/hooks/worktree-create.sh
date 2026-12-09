@@ -7,8 +7,9 @@
 # reads the worktree path from the last line of stdout, so every other line goes
 # to stderr. A non-zero exit makes the worktree creation fail.
 #
-# `wt` only handles clones under ~/Code/repositories. Any other repository, or a
-# machine without `wt`, gets Claude Code's default layout.
+# `wt` handles clones under ~/Code/repositories and clones with a usable origin
+# URL. Any other repository, or a machine without `wt`, gets Claude Code's
+# default layout.
 
 set -euo pipefail
 
@@ -29,14 +30,11 @@ cd "$cwd"
 common=$(git rev-parse --path-format=absolute --git-common-dir)
 root=$(dirname "$common")
 
-if command -v wt >/dev/null 2>&1; then
-   case "$root" in
-      "$HOME/Code/repositories"/*)
-         wt new "$name" >&2
-         wt path "$name"
-         exit 0
-         ;;
-   esac
+# `wt dest` fails when `wt` cannot place a worktree for this clone.
+if command -v wt >/dev/null 2>&1 && wt dest "$name" >/dev/null 2>&1; then
+   wt new "$name" >&2
+   wt path "$name"
+   exit 0
 fi
 
 # Claude Code's default: branch worktree-<name> from origin/HEAD, under

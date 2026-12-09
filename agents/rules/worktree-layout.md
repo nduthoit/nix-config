@@ -20,6 +20,10 @@ branch slug. The slug is the branch name with `/` replaced by `-`, so
 The full namespace is kept because repository names are not unique. One host can hold both
 `team-a/packer` and `team-b/infra/packer`.
 
+A clone outside `~/Code/repositories`, for example `~/.config/nix-config`, takes the
+`<host>/<namespace>/<repo>` part from its `origin` URL. Its worktrees also go under
+`~/Code/worktrees/`. A clone without a usable `origin` gets no `wt` worktrees.
+
 ## One branch per working tree
 
 Git allows a branch to be checked out in one working tree only. Inside a worktree,
@@ -37,6 +41,7 @@ wt ls                                            list all worktrees
 wt rm <branch> [--force]                         remove a worktree
 wt cd <branch>                                   change to a worktree
 wt path <branch>                                 print a worktree path
+wt dest <branch>                                 print the path wt new would use
 ```
 
 `wt new` handles an existing local branch, a branch that exists only on `origin`, and a new
@@ -67,9 +72,12 @@ differ. Do not run `npm ci` to "make sure the dependencies are fresh".
 Note that `du` reports the full apparent size for a cloned directory. Only `df` shows what
 the disk actually holds.
 
-## Claude Code worktrees are separate
+## Claude Code worktrees
 
-Claude Code creates its own worktrees under `<repo>/.claude/worktrees/`. Those are
-tool-managed and short-lived.
+A `WorktreeCreate` hook sends the worktrees of `claude --worktree`, the `EnterWorktree`
+tool and isolated subagents through `wt new`. A `PreToolUse` hook blocks
+`git worktree add` in Bash. Use `wt new` instead.
 
-Do not remove them with `wt rm`, and do not start work in them by hand.
+Worktrees under `<repo>/.claude/worktrees/` still come from the desktop app's Worktree
+setting, and from clones that `wt` cannot place. Those are tool-managed. Do not remove
+them with `wt rm`, and do not start work in them by hand.

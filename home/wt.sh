@@ -10,6 +10,9 @@
 # because repository names are not unique: one host can hold both
 # team-a/packer and team-b/infra/packer.
 #
+# A clone outside ~/Code/repositories, such as ~/.config/nix-config, gets the
+# same <host>/<namespace...>/<repo> part from its origin URL instead.
+#
 # Installed as a standalone bash script (via writeShellApplication) rather
 # than a shell function, so it works the same from fish, bash, and non-shell
 # tools. writeShellApplication injects `set -euo pipefail`; every command
@@ -22,6 +25,7 @@ wt_help() {
    echo '   wt rm <branch> [--force]                         remove a worktree'
    echo '   wt cd <branch>                                   change to a worktree'
    echo '   wt path <branch>                                 print a worktree path'
+   echo '   wt dest <branch>                                 print the path wt new would use'
 }
 
 # ---------------------------------------------------------------------------
@@ -41,19 +45,64 @@ wt_repo_root() {
    dirname "$common"
 }
 
-# The repository path with the ~/Code/repositories/ prefix removed.
+# The <host>/<namespace...>/<repo> part of the origin URL. Handles both
+# `git@host:ns/repo.git` and `scheme://[user@]host[:port]/ns/repo[.git]`.
+wt_rel_from_origin() {
+   local root=$1 url authority host rest
+   url=$(git -C "$root" remote get-url origin 2>/dev/null) || url=''
+
+   case "$url" in
+      *://*)
+         url=${url#*://}
+         authority=${url%%/*}
+         rest=${url#*/}
+         authority=${authority##*@}
+         host=${authority%%:*}
+         ;;
+      *:*)
+         authority=${url%%:*}
+         rest=${url#*:}
+         host=${authority##*@}
+         ;;
+      *)
+         return 1
+         ;;
+   esac
+
+   rest=${rest%/}
+   rest=${rest%.git}
+
+   # A host, a namespace and a repository name are all required, and no part may
+   # climb out of ~/Code/worktrees.
+   case "/$host/$rest/" in
+      *//* | */./* | */../*)
+         return 1
+         ;;
+   esac
+
+   if [ "$rest" = "${rest#*/}" ]; then
+      return 1
+   fi
+
+   printf '%s/%s\n' "$host" "$rest"
+}
+
+# The repository path with the ~/Code/repositories/ prefix removed. A clone
+# outside that folder gets the same path from its origin URL.
 wt_rel() {
    local root=$1 repos="$HOME/Code/repositories"
 
    case "$root" in
       "$repos"/*)
          printf '%s\n' "${root#"$repos"/}"
-         ;;
-      *)
-         echo "wt: $root is not under $repos" >&2
-         return 1
+         return 0
          ;;
    esac
+
+   if ! wt_rel_from_origin "$root"; then
+      echo "wt: $root is not under $repos and has no usable origin remote" >&2
+      return 1
+   fi
 }
 
 # Branch name as a single directory name. `alice/123-foo` becomes
@@ -430,6 +479,13 @@ main() {
          ;;
       path)
          wt_path "$@"
+         ;;
+      dest)
+         if [ -z "${1:-}" ]; then
+            echo 'wt: usage: wt dest <branch>' >&2
+            return 1
+         fi
+         wt_path_for "$1"
          ;;
       # A child process cannot change the directory of its parent, so `wt cd`
       # is a shell function. Fish loads one at startup and it never reaches
