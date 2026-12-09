@@ -156,7 +156,7 @@ wt_find_source() {
 # Copy every node_modules from the seed with APFS clone copies.
 #
 # This costs no disk space. The blocks are shared until a file changes. A 1.8 GB
-# node_modules takes about 20 seconds and adds 0 bytes to `df`.
+# node_modules takes about 30 seconds and adds 0 bytes to `df`.
 #
 # /bin/cp is called by absolute path on purpose. The GNU coreutils `cp` from nix
 # comes first on PATH and rejects -c, which is the flag that makes this free.
@@ -168,18 +168,22 @@ wt_clone_node_modules() {
       return 1
    fi
 
+   # Copy only a node_modules whose parent directory is part of the new checkout.
+   # The seed also holds untracked trees, such as the Claude Code worktrees under
+   # .claude/worktrees/, each with its own full node_modules. Without this check,
+   # every one of them is cloned into the new worktree, at about 30 seconds each.
+   # .claude is pruned so that find does not walk those trees at all.
    while IFS= read -r nm; do
       rel=${nm#"$seed"/}
       target="$dest/$rel"
 
-      if [ -e "$target" ]; then
+      if [ -e "$target" ] || [ ! -d "$(dirname "$target")" ]; then
          continue
       fi
 
       echo "wt: clone $rel"
-      mkdir -p "$(dirname "$target")"
       /bin/cp -c -R "$nm" "$target"
-   done < <(find "$seed" -maxdepth 6 -name node_modules -type d -prune 2>/dev/null)
+   done < <(find "$seed" -maxdepth 6 -name .claude -prune -o -name node_modules -type d -prune -print 2>/dev/null)
 }
 
 # True when the two directories hold the same package-lock.json.
