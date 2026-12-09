@@ -72,6 +72,22 @@ differ. Do not run `npm ci` to "make sure the dependencies are fresh".
 Note that `du` reports the full apparent size for a cloned directory. Only `df` shows what
 the disk actually holds.
 
+## Removing worktrees
+
+Before you remove a worktree, check the folder of every Claude Code session that is not
+archived. In the desktop app, `mcp__ccd_session_mgmt__list_sessions` gives each `cwd`. Keep
+each worktree that a session uses, even when git says that it is safe to remove. If you
+remove it, the session gets stuck.
+
+Keep a worktree for any of these reasons:
+
+   * a Claude Code session uses it as its folder
+   * it has uncommitted changes
+   * it has commits that are not pushed
+
+`git status` does not show ignored files, for example build output. `wt rm --force` and
+`git worktree remove --force` delete them too.
+
 ## Claude Code worktrees
 
 A `WorktreeCreate` hook sends the worktrees of `claude --worktree`, the `EnterWorktree`

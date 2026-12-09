@@ -122,6 +122,7 @@
 
       homeManagerModules = {
         # My configurations
+        nduthoit-agent-rules = import ./home/agent-rules.nix;
         nduthoit-claude = import ./home/claude.nix;
         nduthoit-colors = import ./home/colors.nix;
         nduthoit-config-files = import ./home/config-files.nix;

@@ -7,6 +7,7 @@
     "allow": [
       "Bash(cat *)",
       "Bash(echo *)",
+      "Bash(fd *)",
       "Bash(find *)",
       "Bash(gh *)",
       "Bash(git *)",
@@ -16,6 +17,7 @@
       "Bash(ls *)",
       "Bash(duckdb *)",
       "Bash(nix-instantiate --parse *)",
+      "Bash(rg *)",
       "Bash(wt ls *)",
       "Bash(wt path *)",
       "Bash(wt new *)",
@@ -44,7 +46,8 @@
     ],
     "ask": [
       "Bash(crit push)",
-      "Bash(crit push *)"
+      "Bash(crit push *)",
+      "Bash(sudo *)"
     ]
   },
   "model": "opus[1m]",

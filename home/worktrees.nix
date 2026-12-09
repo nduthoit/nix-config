@@ -1,14 +1,4 @@
-{ config, lib, pkgs, ... }:
-
-let
-  nixConfigDirectory = config.home.user-info.nixConfigDirectory;
-
-  # Agent tools that read rules from a `rules/` directory.
-  ruleDestinations = [
-    "$HOME/.agents"
-    "$HOME/.claude"
-  ];
-in
+{ pkgs, ... }:
 
 {
   # `wt` manages git worktrees under ~/Code/worktrees/. It is a standalone bash
@@ -52,12 +42,6 @@ in
     '';
   };
 
-  # Symlink the worktree layout rule into each agent's rules/ directory. The link
-  # points at the working copy, so an edit takes effect without a rebuild.
-  home.activation.linkWorktreeRule = lib.hm.dag.entryAfter [ "writeBoundary" ]
-    (lib.concatStringsSep "\n" (map (dest: ''
-      $DRY_RUN_CMD mkdir -p "${dest}/rules"
-      $DRY_RUN_CMD ln -sfn "${nixConfigDirectory}/agents/rules/worktree-layout.md" \
-        "${dest}/rules/worktree-layout.md"
-    '') ruleDestinations));
+  # The worktree layout rule, agents/rules/worktree-layout.md, is linked into each
+  # agent's rules/ directory by ./agent-rules.nix.
 }
