@@ -76,6 +76,8 @@ in
     "google-chrome"
     "google-drive"
     "iina"
+    # Microsoft Office and Teams use Microsoft AutoUpdate to update themselves.
+    "microsoft-auto-update"
     "microsoft-edge"
     "microsoft-office"
     "microsoft-teams"
