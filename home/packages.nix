@@ -86,6 +86,7 @@
       poppler-utils
       python3
       tmux
+      vale # prose linter, which the review-prose agent skill runs
       typescript
       shellcheck
       uv
