@@ -351,9 +351,13 @@ wt_new() {
    else
       echo 'wt: lockfile differs from the seed, so a clone copy is not safe.'
       echo 'wt: running npm ci. This costs full install time and disk space.'
+      # The checkout is complete at this point, so a failed install is a warning.
+      # An error here makes the WorktreeCreate hook of Claude Code fail, and an
+      # expired registry token then stops every new session.
       if ! (cd "$dest" && npm ci); then
-         echo 'wt: npm ci failed' >&2
-         return 1
+         echo "wt: warning: npm ci failed, so $dest has no usable node_modules." >&2
+         # shellcheck disable=SC2016  # the backticks are literal, not an expansion
+         echo 'wt: fix the npm error above, then run `npm ci` in the worktree.' >&2
       fi
    fi
 
