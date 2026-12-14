@@ -10,12 +10,6 @@
     diff.colorMoved = "default";
     pull.rebase = true;
     core.editor = "vim -f";
-    gpg.format = "ssh";
-    gpg = {
-      "ssh" = {
-        program = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign";
-      };
-    };
     commit.gpgsign = true;
     advice.defaultBranchName = false;
 
@@ -25,9 +19,17 @@
     worktree.useRelativePaths = true;
   };
 
+  # Sign commits with an SSH key. On macOS, 1Password holds the key and signs.
+  # On Linux (the cloud dev machine), the machine's own key signs, through the
+  # default signer, `ssh-keygen`. `gh auth login` creates that key.
   programs.git.signing = {
+    format = "ssh";
+  } // (if pkgs.stdenv.hostPlatform.isDarwin then {
     key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILVRZRGT9vmdx4jN9vVsKfdTZHF4TWx9eo5lqetrnfAn";
-  };
+    signer = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign";
+  } else {
+    key = "${config.home.homeDirectory}/.ssh/id_ed25519.pub";
+  });
 
   programs.git.ignores = [
     ".DS_Store"

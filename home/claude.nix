@@ -41,12 +41,35 @@ in
   # writes to this file itself: `/model` and `/theme` changes land here, and a read-only
   # store source would break them. The trade-off is that those writes show up as git
   # churn in this repo.
-  home.activation.linkClaudeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    _src="${nixConfigDirectory}/claude/settings.json"
-    _dst="$HOME/.claude/settings.json"
-    $DRY_RUN_CMD mkdir -p "$(dirname "$_dst")"
-    $DRY_RUN_CMD ln -sfn "$_src" "$_dst"
-  '';
+  home.activation.linkClaudeSettings = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      _src="${nixConfigDirectory}/claude/settings.json"
+      _dst="$HOME/.claude/settings.json"
+      $DRY_RUN_CMD mkdir -p "$(dirname "$_dst")"
+      $DRY_RUN_CMD ln -sfn "$_src" "$_dst"
+    ''
+  );
+
+  # On Linux (the cloud dev machine), write a real file: the shared settings plus
+  # `remoteControlAtStartup`, so that every session there connects to Remote Control.
+  # The setting stays at user level, so `/config` can still turn it off for a session.
+  #
+  # The trade-off: on that machine, `/model` and `/theme` changes do not reach this
+  # repo, and the next activation overwrites them. A change to `claude/settings.json`
+  # reaches the machine on its next activation.
+  home.activation.writeClaudeSettings = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      _src="${nixConfigDirectory}/claude/settings.json"
+      _dst="$HOME/.claude/settings.json"
+      _tmp="$(mktemp)"
+      ${lib.getExe pkgs.jq} '. + { remoteControlAtStartup: true }' "$_src" > "$_tmp"
+      $DRY_RUN_CMD mkdir -p "$(dirname "$_dst")"
+      # An earlier activation can have left a link here. Replace it with a file.
+      $DRY_RUN_CMD rm -f "$_dst"
+      $DRY_RUN_CMD install -m 0644 "$_tmp" "$_dst"
+      rm -f "$_tmp"
+    ''
+  );
 
   # Claude Code parses every `*.md` in this directory as an output style, so only style
   # files belong here. `recursive = true` symlinks each file individually, leaving any

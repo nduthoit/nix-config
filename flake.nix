@@ -203,12 +203,12 @@
       # `nix build .#homeConfigurations.nduthoit.activationPackage && ./result/activate`
       homeConfigurations.nduthoit = home-manager.lib.homeManagerConfiguration {
         pkgs = import inputs.nixpkgs-unstable (nixpkgsDefaults // { system = "x86_64-linux"; });
-        modules = attrValues self.homeManagerModules ++ singleton ({ config, ... }: {
+        modules = attrValues self.homeManagerModules ++ orgModules "home" ++ singleton ({ config, ... }: {
           home.username = config.home.user-info.username;
           home.homeDirectory = "/home/${config.home.username}";
           home.stateVersion = homeStateVersion;
           home.user-info = primaryUserDefaults // {
-            nixConfigDirectory = "${config.home.homeDirectory}/.config/nixpkgs";
+            nixConfigDirectory = "${config.home.homeDirectory}/.config/nix-config";
           };
         });
       };
