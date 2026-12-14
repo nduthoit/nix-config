@@ -134,6 +134,11 @@ in
   programs.fish.shellInit = ''
     set -U fish_term24bit 1
     ${optionalString pkgs.stdenv.hostPlatform.isDarwin "set-background-to-macOS"}
+    ${optionalString (!pkgs.stdenv.hostPlatform.isDarwin) ''
+      # Linux has no macOS appearance to read. Without a value, `solarized-$term_background`
+      # expands to nothing, and `vivid generate` fails. `toggle-background` changes the value.
+      set -q term_background; or set -U term_background dark
+    ''}
   '';
 
   programs.fish.interactiveShellInit = ''
