@@ -116,10 +116,23 @@ in
       # `op` comes from the 1password-cli Homebrew cask, not nix, so it is not
       # on the minimal PATH that home-manager activation scripts run with.
       # Look in the standard Homebrew prefixes ourselves.
-      _op=$(command -v /opt/homebrew/bin/op /usr/local/bin/op 2>/dev/null | head -1)
+      #
+      # Activation runs with `set -eu -o pipefail`, so each lookup that can fail
+      # ends in `|| true`. Without it, a host with no `op` stops the activation.
+      _op=$(command -v /opt/homebrew/bin/op /usr/local/bin/op 2>/dev/null | head -1 || true)
+      _context7_key=""
+      if [ -n "$_op" ]; then
+        _context7_key=$("$_op" read --account my.1password.com 'op://Private/Context7 API Key/password' 2>/dev/null || true)
+      fi
 
-      if [ -n "$_op" ] \
-         && _context7_key=$("$_op" read --account my.1password.com 'op://Private/Context7 API Key/password' 2>/dev/null) \
+      # A host without 1Password (the Linux dev machine) gets the key in a file
+      # instead. Its provisioning writes the file, readable by the user only.
+      _context7_file="$HOME/.config/secrets/context7-api-key"
+      if [ -z "$_context7_key" ] && [ -r "$_context7_file" ]; then
+        _context7_key=$(cat "$_context7_file")
+      fi
+
+      if [ -n "$_context7_key" ] \
          && ${lib.getExe pkgs.jq} --arg key "$_context7_key" \
               '.mcpServers.context7.headers = {"CONTEXT7_API_KEY": $key}' \
               "$_config" > "$_tmp"; then
