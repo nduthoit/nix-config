@@ -54,6 +54,9 @@ in
   # `remoteControlAtStartup`, so that every session there connects to Remote Control.
   # The setting stays at user level, so `/config` can still turn it off for a session.
   #
+  # The `GIT_CONFIG_*` variables select the macOS agent signing key (see ./git.nix), so
+  # they are removed here. Sessions on Linux sign with the machine's own key.
+  #
   # The trade-off: on that machine, `/model` and `/theme` changes do not reach this
   # repo, and the next activation overwrites them. A change to `claude/settings.json`
   # reaches the machine on its next activation.
@@ -62,7 +65,10 @@ in
       _src="${nixConfigDirectory}/claude/settings.json"
       _dst="$HOME/.claude/settings.json"
       _tmp="$(mktemp)"
-      ${lib.getExe pkgs.jq} '. + { remoteControlAtStartup: true }' "$_src" > "$_tmp"
+      ${lib.getExe pkgs.jq} '
+        . + { remoteControlAtStartup: true }
+        | .env |= with_entries(select(.key | startswith("GIT_CONFIG_") | not))
+      ' "$_src" > "$_tmp"
       $DRY_RUN_CMD mkdir -p "$(dirname "$_dst")"
       # An earlier activation can have left a link here. Replace it with a file.
       $DRY_RUN_CMD rm -f "$_dst"

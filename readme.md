@@ -149,6 +149,8 @@ overlays/
    * **[Git config](./home/git.nix)** — SSH commit signing via 1Password, enhanced diffs
      with [`delta`](https://github.com/dandavison/delta), and a large set of
      [aliases](./home/git-aliases.nix).
+     On macOS, Claude Code sessions sign with a separate key on disk,
+     `~/.ssh/agent_signing`, so that an agent can commit while 1Password is locked.
 
    * **Apple Silicon support** — `pkgs-x86` overlay for packages that don't build on ARM;
      `extra-platforms` set in [`darwin/bootstrap.nix`](./darwin/bootstrap.nix).

@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   # Git
@@ -30,6 +30,23 @@
   } else {
     key = "${config.home.homeDirectory}/.ssh/id_ed25519.pub";
   });
+
+  # Signing key for agents on macOS, so that an agent can commit while 1Password is
+  # locked. The `GIT_CONFIG_*` variables in ../claude/settings.json select it, in Claude
+  # Code sessions only. Everything else signs with the 1Password key above. Linux needs
+  # no second key, because its own key is already on disk.
+  #
+  # The key has no passphrase and is unique to this machine. Register the public key on
+  # GitHub and GitLab for signing only, never for authentication.
+  home.activation.createAgentSigningKey = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      if [ ! -f "$HOME/.ssh/agent_signing" ]; then
+        $DRY_RUN_CMD mkdir -p -m 700 "$HOME/.ssh"
+        $DRY_RUN_CMD ${pkgs.openssh}/bin/ssh-keygen -q -t ed25519 -N "" -C "agent signing" \
+          -f "$HOME/.ssh/agent_signing"
+      fi
+    ''
+  );
 
   programs.git.ignores = [
     ".DS_Store"
