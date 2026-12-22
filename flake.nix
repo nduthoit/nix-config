@@ -133,6 +133,7 @@
         nduthoit-ghostty = import ./home/ghostty.nix;
         nduthoit-mcp-servers = import ./home/mcp-servers.nix;
         nduthoit-packages = import ./home/packages.nix;
+        nduthoit-rex = import ./home/rex.nix;
         nduthoit-starship = import ./home/starship.nix;
         nduthoit-starship-symbols = import ./home/starship-symbols.nix;
         nduthoit-worktrees = import ./home/worktrees.nix;
