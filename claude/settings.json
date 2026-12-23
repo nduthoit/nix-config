@@ -2,11 +2,9 @@
   "cleanupPeriodDays": 180,
   "env": {
     "BASH_MAX_TIMEOUT_MS": "86400000",
-    "GIT_CONFIG_COUNT": "2",
-    "GIT_CONFIG_KEY_0": "gpg.ssh.program",
-    "GIT_CONFIG_VALUE_0": "~/.config/nix-config/claude/agent-ssh-sign.sh",
-    "GIT_CONFIG_KEY_1": "user.signingkey",
-    "GIT_CONFIG_VALUE_1": "~/.ssh/agent_signing"
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "include.path",
+    "GIT_CONFIG_VALUE_0": "~/.config/nix-config/claude/agent.gitconfig"
   },
   "permissions": {
     "allow": [
@@ -75,6 +73,10 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/block-git-worktree-add.sh\""
+          },
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/block-push-no-verify.sh\""
           }
         ]
       }

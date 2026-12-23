@@ -54,8 +54,9 @@ in
   # `remoteControlAtStartup`, so that every session there connects to Remote Control.
   # The setting stays at user level, so `/config` can still turn it off for a session.
   #
-  # The `GIT_CONFIG_*` variables select the macOS agent signing key (see ./git.nix), so
-  # they are removed here. Sessions on Linux sign with the machine's own key.
+  # The `GIT_CONFIG_*` variables include ../claude/agent.gitconfig, which needs the macOS
+  # Keychain and the macOS agent signing key (see ./git.nix), so they are removed here.
+  # Sessions on Linux sign with the machine's own key.
   #
   # The trade-off: on that machine, `/model` and `/theme` changes do not reach this
   # repo, and the next activation overwrites them. A change to `claude/settings.json`

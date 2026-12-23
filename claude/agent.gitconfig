@@ -1,0 +1,27 @@
+# Git settings for Claude Code sessions on macOS. The `GIT_CONFIG_*` variables in
+# ./settings.json include this file, so other shells and programs do not use it.
+
+# Sign with a key on disk, so that a commit works while 1Password is locked. See
+# ../home/git.nix.
+[gpg "ssh"]
+	program = ~/.config/nix-config/claude/agent-ssh-sign.sh
+[user]
+	signingkey = ~/.ssh/agent_signing
+
+# Block a push to `master` or `main`. A hook from the configuration runs in addition to
+# the hooks of the repository. Needs git 2.54 or later.
+[hook "agent-protect-default-branch"]
+	event = pre-push
+	command = ~/.config/nix-config/claude/agent-pre-push.sh
+
+# Use HTTPS in place of SSH, because 1Password holds the SSH keys. The `gh` credential
+# helper supplies the token for GitHub.
+[url "https://github.com/"]
+	insteadOf = git@github.com:
+	insteadOf = ssh://git@github.com/
+
+# The tokens that the orgs declare, one include for each token. `agent-git-login` writes
+# this file (see ../home/agent-git.nix). Git ignores the include if the file does not
+# exist.
+[include]
+	path = ~/.config/git/agent-hosts.gitconfig

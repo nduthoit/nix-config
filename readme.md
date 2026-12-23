@@ -151,6 +151,9 @@ overlays/
      [aliases](./home/git-aliases.nix).
      On macOS, Claude Code sessions sign with a separate key on disk,
      `~/.ssh/agent_signing`, so that an agent can commit while 1Password is locked.
+     The same [Git config for agents](./claude/agent.gitconfig) uses HTTPS in place of
+     SSH, and blocks a push to `master` or `main`. Each org declares the tokens for its
+     own Git hosts through [`agentGit.tokens`](./home/agent-git.nix).
 
    * **Apple Silicon support** — `pkgs-x86` overlay for packages that don't build on ARM;
      `extra-platforms` set in [`darwin/bootstrap.nix`](./darwin/bootstrap.nix).

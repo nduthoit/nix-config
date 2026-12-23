@@ -122,6 +122,7 @@
 
       homeManagerModules = {
         # My configurations
+        nduthoit-agent-git = import ./home/agent-git.nix;
         nduthoit-agent-rules = import ./home/agent-rules.nix;
         nduthoit-claude = import ./home/claude.nix;
         nduthoit-colors = import ./home/colors.nix;
